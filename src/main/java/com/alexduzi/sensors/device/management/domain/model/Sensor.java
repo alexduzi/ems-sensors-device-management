@@ -1,13 +1,10 @@
 package com.alexduzi.sensors.device.management.domain.model;
 
-import io.hypersistence.tsid.TSID;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import tools.jackson.databind.annotation.JsonSerialize;
-import tools.jackson.databind.ser.std.ToStringSerializer;
 
 @Data
 @AllArgsConstructor

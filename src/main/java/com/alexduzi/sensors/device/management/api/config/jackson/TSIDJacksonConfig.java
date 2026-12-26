@@ -1,6 +1,5 @@
 package com.alexduzi.sensors.device.management.api.config.jackson;
 
-import com.alexduzi.sensors.device.management.domain.model.SensorId;
 import io.hypersistence.tsid.TSID;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -17,7 +16,7 @@ public class TSIDJacksonConfig {
     public JsonMapperBuilderCustomizer tsidCustomizer() {
         return builder -> builder.addModule(
                 new tools.jackson.databind.module.SimpleModule()
-                        .addSerializer(SensorId.class, ToStringSerializer.instance)
+                        .addSerializer(TSID.class, ToStringSerializer.instance)
         );
     }
 }

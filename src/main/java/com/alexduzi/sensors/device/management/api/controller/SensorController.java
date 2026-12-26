@@ -1,13 +1,16 @@
 package com.alexduzi.sensors.device.management.api.controller;
 
 import com.alexduzi.sensors.device.management.api.model.SensorInput;
+import com.alexduzi.sensors.device.management.api.model.SensorOutput;
 import com.alexduzi.sensors.device.management.common.IdGenerator;
 import com.alexduzi.sensors.device.management.domain.model.Sensor;
 import com.alexduzi.sensors.device.management.domain.model.SensorId;
 import com.alexduzi.sensors.device.management.domain.repository.SensorRepository;
+import io.hypersistence.tsid.TSID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping(path = "/api/sensors")
@@ -15,9 +18,21 @@ import org.springframework.web.bind.annotation.*;
 public class SensorController {
     private final SensorRepository sensorRepository;
 
+    private SensorOutput convertToModel(Sensor sensor) {
+        return SensorOutput.builder()
+                .id(sensor.getId().getValue())
+                .name(sensor.getName())
+                .ip(sensor.getIp())
+                .location(sensor.getLocation())
+                .protocol(sensor.getProtocol())
+                .model(sensor.getModel())
+                .enabled(sensor.getEnabled())
+                .build();
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Sensor create(@RequestBody SensorInput input) {
+    public SensorOutput create(@RequestBody SensorInput input) {
         Sensor sensor = Sensor.builder()
                 .id(new SensorId(IdGenerator.generateTSID()))
                 .name(input.getName())
@@ -27,6 +42,16 @@ public class SensorController {
                 .model(input.getModel())
                 .enabled(false)
                 .build();
-        return sensorRepository.saveAndFlush(sensor);
+        sensor = sensorRepository.saveAndFlush(sensor);
+
+        return convertToModel(sensor);
+    }
+
+    @GetMapping(path = "/{sensorId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SensorOutput getSensor(@PathVariable TSID sensorId) {
+        Sensor sensor = sensorRepository.findById(new SensorId(sensorId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return convertToModel(sensor);
     }
 }
