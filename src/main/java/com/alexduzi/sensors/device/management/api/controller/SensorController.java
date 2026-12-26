@@ -83,6 +83,23 @@ public class SensorController {
         return convertToModel(sensor);
     }
 
+    @PutMapping(path = "/{sensorId}/enable")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public SensorOutput enable(@PathVariable TSID sensorId) {
+        Sensor sensor = getOrFail(sensorId);
+        sensor.setEnabled(true);
+        sensor = sensorRepository.saveAndFlush(sensor);
+        return this.convertToModel(sensor);
+    }
+
+    @DeleteMapping(path = "/{sensorId}/enable")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void disable(@PathVariable TSID sensorId) {
+        Sensor sensor = getOrFail(sensorId);
+        sensor.setEnabled(false);
+        sensorRepository.saveAndFlush(sensor);
+    }
+
     private @NonNull Sensor getOrFail(TSID sensorId) {
         return sensorRepository.findById(new SensorId(sensorId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
