@@ -7,6 +7,7 @@ import com.alexduzi.sensors.device.management.domain.model.Sensor;
 import com.alexduzi.sensors.device.management.domain.model.SensorId;
 import com.alexduzi.sensors.device.management.domain.repository.SensorRepository;
 import io.hypersistence.tsid.TSID;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.BeanUtils;
@@ -37,7 +38,7 @@ public class SensorController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public SensorOutput create(@RequestBody SensorInput input) {
+    public SensorOutput create(@Valid @RequestBody SensorInput input) {
         Sensor sensor = Sensor.builder()
                 .id(new SensorId(IdGenerator.generateTSID()))
                 .name(input.getName())
@@ -55,11 +56,18 @@ public class SensorController {
     @PutMapping(path = "/{sensorId}")
     @ResponseStatus(HttpStatus.OK)
     public SensorOutput update(@PathVariable TSID sensorId,
-                               @RequestBody SensorInput input) {
+                               @Valid @RequestBody SensorInput input) {
         Sensor sensor = getOrFail(sensorId);
         BeanUtils.copyProperties(input, sensor, "id", "enabled");
         sensor = sensorRepository.saveAndFlush(sensor);
         return this.convertToModel(sensor);
+    }
+
+    @DeleteMapping(path = "/{sensorId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remove(@PathVariable TSID sensorId) {
+        Sensor sensor = getOrFail(sensorId);
+        sensorRepository.deleteById(sensor.getId());
     }
 
     @GetMapping
