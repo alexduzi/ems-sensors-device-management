@@ -8,6 +8,8 @@ import com.alexduzi.sensors.device.management.domain.model.SensorId;
 import com.alexduzi.sensors.device.management.domain.repository.SensorRepository;
 import io.hypersistence.tsid.TSID;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -50,6 +52,16 @@ public class SensorController {
         return convertToModel(sensor);
     }
 
+    @PutMapping(path = "/{sensorId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SensorOutput update(@PathVariable TSID sensorId,
+                               @RequestBody SensorInput input) {
+        Sensor sensor = getOrFail(sensorId);
+        BeanUtils.copyProperties(input, sensor, "id", "enabled");
+        sensor = sensorRepository.saveAndFlush(sensor);
+        return this.convertToModel(sensor);
+    }
+
     @GetMapping
     public Page<SensorOutput> search(@PageableDefault Pageable pageable) {
         Page<Sensor> sensors = sensorRepository.findAll(pageable);
@@ -59,8 +71,12 @@ public class SensorController {
     @GetMapping(path = "/{sensorId}")
     @ResponseStatus(HttpStatus.OK)
     public SensorOutput getSensor(@PathVariable TSID sensorId) {
-        Sensor sensor = sensorRepository.findById(new SensorId(sensorId))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Sensor sensor = getOrFail(sensorId);
         return convertToModel(sensor);
+    }
+
+    private @NonNull Sensor getOrFail(TSID sensorId) {
+        return sensorRepository.findById(new SensorId(sensorId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }
