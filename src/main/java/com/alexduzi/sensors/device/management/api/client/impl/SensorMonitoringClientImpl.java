@@ -4,10 +4,9 @@ import com.alexduzi.sensors.device.management.api.client.RestClientFactory;
 import com.alexduzi.sensors.device.management.api.client.SensorMonitoringClient;
 import com.alexduzi.sensors.device.management.api.model.SensorMonitoringOutput;
 import io.hypersistence.tsid.TSID;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-@Component
+//@Component
 public class SensorMonitoringClientImpl implements SensorMonitoringClient {
     private final RestClient restClient;
 
