@@ -1,5 +1,6 @@
 package com.alexduzi.sensors.device.management.api.controller;
 
+import com.alexduzi.sensors.device.management.api.client.SensorMonitoringClient;
 import com.alexduzi.sensors.device.management.api.model.SensorInput;
 import com.alexduzi.sensors.device.management.api.model.SensorOutput;
 import com.alexduzi.sensors.device.management.common.IdGenerator;
@@ -23,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class SensorController {
     private final SensorRepository sensorRepository;
+    private final SensorMonitoringClient sensorMonitoringClient;
 
     private SensorOutput convertToModel(Sensor sensor) {
         return SensorOutput.builder()
@@ -68,6 +70,7 @@ public class SensorController {
     public void remove(@PathVariable TSID sensorId) {
         Sensor sensor = getOrFail(sensorId);
         sensorRepository.deleteById(sensor.getId());
+        sensorMonitoringClient.disableMonitoring(sensorId);
     }
 
     @GetMapping
@@ -89,6 +92,7 @@ public class SensorController {
         Sensor sensor = getOrFail(sensorId);
         sensor.setEnabled(true);
         sensor = sensorRepository.saveAndFlush(sensor);
+        sensorMonitoringClient.enableMonitoring(sensorId);
         return this.convertToModel(sensor);
     }
 
@@ -98,6 +102,7 @@ public class SensorController {
         Sensor sensor = getOrFail(sensorId);
         sensor.setEnabled(false);
         sensorRepository.saveAndFlush(sensor);
+        sensorMonitoringClient.disableMonitoring(sensorId);
     }
 
     private @NonNull Sensor getOrFail(TSID sensorId) {
