@@ -1,7 +1,9 @@
 package com.alexduzi.sensors.device.management.api.controller;
 
 import com.alexduzi.sensors.device.management.api.client.SensorMonitoringClient;
+import com.alexduzi.sensors.device.management.api.model.SensorDetailOutput;
 import com.alexduzi.sensors.device.management.api.model.SensorInput;
+import com.alexduzi.sensors.device.management.api.model.SensorMonitoringOutput;
 import com.alexduzi.sensors.device.management.api.model.SensorOutput;
 import com.alexduzi.sensors.device.management.common.IdGenerator;
 import com.alexduzi.sensors.device.management.domain.model.Sensor;
@@ -25,18 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class SensorController {
     private final SensorRepository sensorRepository;
     private final SensorMonitoringClient sensorMonitoringClient;
-
-    private SensorOutput convertToModel(Sensor sensor) {
-        return SensorOutput.builder()
-                .id(sensor.getId().getValue())
-                .name(sensor.getName())
-                .ip(sensor.getIp())
-                .location(sensor.getLocation())
-                .protocol(sensor.getProtocol())
-                .model(sensor.getModel())
-                .enabled(sensor.getEnabled())
-                .build();
-    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -103,6 +93,30 @@ public class SensorController {
         sensor.setEnabled(false);
         sensorRepository.saveAndFlush(sensor);
         sensorMonitoringClient.disableMonitoring(sensorId);
+    }
+
+    @GetMapping(path = "/{sensorId}/detail")
+    @ResponseStatus(HttpStatus.OK)
+    public SensorDetailOutput getOneWithDetail(@PathVariable TSID sensorId) {
+        Sensor sensor = getOrFail(sensorId);
+        SensorMonitoringOutput monitoringOutput = sensorMonitoringClient.getDetail(sensorId);
+        SensorOutput sensorOutput = convertToModel(sensor);
+        return SensorDetailOutput.builder()
+                .monitoring(monitoringOutput)
+                .sensor(sensorOutput)
+                .build();
+    }
+
+    private SensorOutput convertToModel(Sensor sensor) {
+        return SensorOutput.builder()
+                .id(sensor.getId().getValue())
+                .name(sensor.getName())
+                .ip(sensor.getIp())
+                .location(sensor.getLocation())
+                .protocol(sensor.getProtocol())
+                .model(sensor.getModel())
+                .enabled(sensor.getEnabled())
+                .build();
     }
 
     private @NonNull Sensor getOrFail(TSID sensorId) {
